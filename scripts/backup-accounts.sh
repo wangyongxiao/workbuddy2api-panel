@@ -68,10 +68,18 @@ if [[ -z "$OUT" ]]; then
   OUT="$APP_DIR/backups/wb2api-accounts-$(date +%Y%m%d-%H%M%S).tar.gz"
 else
   OUT_DIR="$(dirname -- "$OUT")"
+  if [[ -z "$OUT_DIR" || "$OUT_DIR" == "/" ]]; then
+    echo "输出目录不能是根目录，请用 -o 指定具体路径（例如 backups/xxx.tar.gz）" >&2
+    exit 1
+  fi
   if [[ ! -d "$OUT_DIR" ]]; then
     install -d -m 700 "$OUT_DIR"
   fi
-  OUT="$(cd -- "$OUT_DIR" && pwd)/$(basename -- "$OUT")"
+  RESOLVED_DIR="$(cd -- "$OUT_DIR" && pwd)" || {
+    echo "无法进入输出目录: $OUT_DIR" >&2
+    exit 1
+  }
+  OUT="$RESOLVED_DIR/$(basename -- "$OUT")"
 fi
 
 WAS_ACTIVE=false
